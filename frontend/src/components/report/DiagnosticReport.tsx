@@ -19,22 +19,14 @@ const titleStyle = { fontSize: '16px', fontWeight: 600, marginBottom: 'var(--spa
 
 export function DiagnosticReport() {
   const {
-    // Gallery flow
     selectedImage,
     classifyResult,
     isClassifying,
     classifyError,
-    // Upload flow
-    uploadedResult,
-    uploadedPreviewUrl,
-    isUploading,
-    uploadError,
   } = useAppContext()
 
-  const hasActivity = selectedImage !== null || isUploading || uploadedResult !== null
-
-  // --- Loading state (either flow) ---
-  if (isClassifying || isUploading) {
+  // --- Loading state ---
+  if (isClassifying) {
     return (
       <section aria-label="Diagnostic Report" style={panelStyle}>
         <h2 style={titleStyle}>Diagnostic Report</h2>
@@ -44,32 +36,12 @@ export function DiagnosticReport() {
     )
   }
 
-  // --- Error state (upload takes priority if both somehow set) ---
-  const activeError = uploadError ?? classifyError
-  if (activeError) {
+  // --- Error state ---
+  if (classifyError) {
     return (
       <section aria-label="Diagnostic Report" style={panelStyle}>
         <h2 style={titleStyle}>Diagnostic Report</h2>
-        <ErrorBanner message={activeError} />
-        <ClinicalDisclaimer />
-      </section>
-    )
-  }
-
-  // --- Upload result ---
-  if (uploadedResult) {
-    return (
-      <section aria-label="Diagnostic Report" style={panelStyle}>
-        <h2 style={titleStyle}>Diagnostic Report</h2>
-        <PredictionLabel label={uploadedResult.label} />
-        <ConfidenceBar confidence={uploadedResult.confidence} />
-        {uploadedResult.heatmap_b64 && uploadedPreviewUrl && (
-          <GradCamOverlay
-            originalSrc={uploadedPreviewUrl}
-            heatmapB64={uploadedResult.heatmap_b64}
-          />
-        )}
-        <ModelMetadata metadata={uploadedResult.model_metadata} />
+        <ErrorBanner message={classifyError} />
         <ClinicalDisclaimer />
       </section>
     )
@@ -98,23 +70,21 @@ export function DiagnosticReport() {
   return (
     <section aria-label="Diagnostic Report" style={panelStyle}>
       <h2 style={titleStyle}>Diagnostic Report</h2>
-      {!hasActivity && (
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '300px',
-            color: 'var(--color-text-muted)',
-            textAlign: 'center',
-          }}
-        >
-          <p style={{ fontSize: '15px' }}>
-            Select an image from the gallery or upload your own to begin classification
-          </p>
-        </div>
-      )}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '300px',
+          color: 'var(--color-text-muted)',
+          textAlign: 'center',
+        }}
+      >
+        <p style={{ fontSize: '15px' }}>
+          Select an image from the gallery to begin classification
+        </p>
+      </div>
       <ClinicalDisclaimer />
     </section>
   )

@@ -1,17 +1,17 @@
+from __future__ import annotations
+
 import logging
 
 from fastapi import APIRouter, HTTPException, UploadFile, File
 
-from schemas.response import ClassifyResponse, ModelMetadata
-from services import model_service, gradcam_service, dataset_service
-from utils.image_utils import validate_and_resize
-from utils.heatmap_utils import overlay_heatmap
 from config import settings
+from schemas.response import ClassifyResponse, ModelMetadata
+from services import model_service, dataset_service
+from services import visualization_service
+from utils.image_ops import validate_and_resize
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
 @router.post("/classify", response_model=ClassifyResponse)
@@ -21,11 +21,11 @@ async def classify_image(file: UploadFile = File(...)) -> ClassifyResponse:
     Accepts JPEG or PNG only; returns 400 for unsupported formats.
     Maximum upload size: 10 MB.
     """
-    image_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
-    if len(image_bytes) > MAX_UPLOAD_BYTES:
+    image_bytes = await file.read(settings.MAX_UPLOAD_BYTES + 1)
+    if len(image_bytes) > settings.MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=400,
-            detail=f"File too large. Maximum upload size is {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
+            detail=f"File too large. Maximum upload size is {settings.MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
         )
 
     # Validate format and resize to 224×224
@@ -40,8 +40,8 @@ async def classify_image(file: UploadFile = File(...)) -> ClassifyResponse:
     try:
         model = model_service.get_model()
         processor = model_service.get_processor()
-        cam_mask = gradcam_service.generate_heatmap(pil_image, model, processor)
-        heatmap_b64 = overlay_heatmap(pil_image, cam_mask)
+        cam_mask = visualization_service.generate_heatmap(pil_image, model, processor)
+        heatmap_b64 = visualization_service.overlay_heatmap(pil_image, cam_mask)
         region_detected = bool(cam_mask.max() > 0.5)
     except Exception as exc:
         logger.warning("Heatmap generation failed: %s", exc)

@@ -1,5 +1,5 @@
 """
-Unit tests for utils/heatmap_utils.py — overlay_heatmap().
+Unit tests for services/visualization_service.py — overlay_heatmap().
 """
 
 import base64
@@ -13,7 +13,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from utils.heatmap_utils import overlay_heatmap  # noqa: E402
+from services.visualization_service import overlay_heatmap  # noqa: E402
 
 
 def _make_rgb_image(width: int = 224, height: int = 224) -> Image.Image:

@@ -9,6 +9,9 @@ services:
     environment:
       - MODEL_ID=nickmuchi/vit-finetuned-chest-xray-pneumonia
       - DATASET_NAME=hf-vision/chest-xray-pneumonia
+      - SUPPLEMENTAL_DATASET=trpakov/chest-xray-classification
+      - SUPPLEMENTAL_DATASET_CONFIG=full
+      - SUPPLEMENTAL_DATASET_SPLIT=valid
       - GALLERY_CACHE_DIR=/app/cache/gallery
       - API_PORT=8000
       - HF_HOME=/app/.cache/huggingface

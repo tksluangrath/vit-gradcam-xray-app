@@ -6,26 +6,15 @@ const axiosInstance = axios.create({
   timeout: 30000,
 })
 
-export async function classifyImage(source: string | File, signal?: AbortSignal): Promise<ClassifyResponse> {
-  let blob: Blob
-  let filename: string
-
-  if (source instanceof File) {
-    // Uploaded file — use directly, no extra fetch needed
-    blob = source
-    filename = source.name
-  } else {
-    // Gallery image URL — fetch the blob first
-    const response = await fetch(source, { signal })
-    if (!response.ok) {
-      throw new Error(`Failed to fetch image: ${response.statusText}`)
-    }
-    blob = await response.blob()
-    filename = 'image.jpg'
+export async function classifyImage(imageUrl: string, signal?: AbortSignal): Promise<ClassifyResponse> {
+  const response = await fetch(imageUrl, { signal })
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image: ${response.statusText}`)
   }
+  const blob = await response.blob()
 
   const form = new FormData()
-  form.append('file', blob, filename)
+  form.append('file', blob, 'image.jpg')
 
   // Axios auto-sets Content-Type: multipart/form-data with the correct boundary when given FormData
   const { data } = await axiosInstance.post<ClassifyResponse>('/classify', form, { signal })
