@@ -76,7 +76,7 @@ volumes:
 |---|---|
 | 0–30s | Docker builds images, pip installs dependencies |
 | 30–90s | `hf-vision/chest-xray-pneumonia` dataset downloads (~200 MB) |
-| 90–150s | 24 gallery images extracted and cached to disk |
+| 90–150s | Up to 48 gallery images (12 per class from each dataset) extracted and cached to disk |
 | 150–240s | `nickmuchi/vit-finetuned-chest-xray-pneumonia` model downloads (~330 MB) |
 | 240s+ | Model loads into memory, health check passes, frontend starts |
 

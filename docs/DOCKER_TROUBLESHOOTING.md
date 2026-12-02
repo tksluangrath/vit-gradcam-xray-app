@@ -134,7 +134,7 @@ docker-compose logs -f backend
   ```
 
 ### Root Cause
-The HuggingFace model repository has been made **private or gated** after the Docker image was built. Anonymous downloads return 401. This happened with `nickmuchi/vit-finetuned-chest-xray-pneumonia` on 2026-03-19.
+The HuggingFace model repository has been made **private or gated** after the Docker image was built. Anonymous downloads return 401. This happened with `lxyuan/vit-base-patch16-224-finetuned-chest-xray` (the previous model) on 2026-03-19.
 
 **This is not a credentials problem** — no amount of token configuration will help if the model owner has restricted access entirely.
 
