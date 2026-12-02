@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import type { CSSProperties } from 'react'
 
 type ActiveTab = 'original' | 'heatmap'
@@ -9,66 +9,7 @@ interface GradCamOverlayProps {
 }
 
 export function GradCamOverlay({ originalSrc, heatmapB64 }: GradCamOverlayProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [compositing, setCompositing] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<ActiveTab>('heatmap')
-
-  useEffect(() => {
-    if (!heatmapB64) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    setCompositing(true)
-    setError(null)
-
-    const ctx = canvas.getContext('2d')
-    if (!ctx) {
-      setError('Canvas not supported')
-      setCompositing(false)
-      return
-    }
-
-    const original = new Image()
-    const heatmap = new Image()
-    original.crossOrigin = 'anonymous'
-
-    let loaded = 0
-    const onLoad = () => {
-      loaded++
-      if (loaded < 2) return
-      canvas.width = 224
-      canvas.height = 224
-      ctx.globalAlpha = 1.0
-      ctx.drawImage(original, 0, 0, 224, 224)
-      ctx.globalAlpha = 0.4
-      ctx.drawImage(heatmap, 0, 0, 224, 224)
-      ctx.globalAlpha = 1.0
-      setCompositing(false)
-    }
-
-    const onError = () => {
-      setError('Failed to load overlay images')
-      setCompositing(false)
-    }
-
-    original.onload = onLoad
-    heatmap.onload = onLoad
-    original.onerror = onError
-    heatmap.onerror = onError
-
-    original.src = originalSrc
-    heatmap.src = heatmapB64
-
-    return () => {
-      original.onload = null
-      heatmap.onload = null
-      original.onerror = null
-      heatmap.onerror = null
-      original.src = ''
-      heatmap.src = ''
-    }
-  }, [originalSrc, heatmapB64])
 
   const tabBase: CSSProperties = {
     padding: '7px 20px',
@@ -168,54 +109,20 @@ export function GradCamOverlay({ originalSrc, heatmapB64 }: GradCamOverlayProps)
           }}
         />
 
-        {/* Heatmap loading message */}
-        {compositing && activeTab === 'heatmap' && (
-          <p
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '13px',
-              color: 'rgba(255,255,255,0.7)',
-              margin: 0,
-            }}
-          >
-            Rendering heatmap…
-          </p>
-        )}
-        {error && (
-          <p
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '13px',
-              color: 'var(--color-danger)',
-              margin: 0,
-            }}
-          >
-            {error}
-          </p>
-        )}
-
-        {/* Heatmap canvas */}
-        <canvas
-          ref={canvasRef}
+        {/* The backend already blends the heatmap onto the X-ray, so show it as is */}
+        <img
+          src={heatmapB64}
+          alt="Grad-CAM heatmap overlaid on chest X-ray"
           style={{
             position: 'absolute',
             inset: 0,
             width: '100%',
             height: '100%',
             objectFit: 'contain',
-            opacity: activeTab === 'heatmap' && !compositing && !error ? 1 : 0,
+            opacity: activeTab === 'heatmap' ? 1 : 0,
             transition: 'opacity 0.25s ease',
             pointerEvents: activeTab === 'heatmap' ? 'auto' : 'none',
           }}
-          aria-label="Grad-CAM heatmap overlaid on chest X-ray"
         />
       </div>
 
