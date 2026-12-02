@@ -34,7 +34,7 @@ def _get_label_name(item: dict[str, Any], features: Any) -> str:
 
 
 def _image_hash(pil_image: Image.Image) -> int:
-    # ponytail: size + pixel sum of a 16x16 thumbnail; catches exact/near-exact duplicates only
+    # Size + pixel sum of a 16x16 thumbnail; catches exact/near-exact duplicates only
     img = pil_image.convert("RGB").resize((16, 16), Image.BILINEAR)
     return hash((pil_image.size, sum(img.tobytes())))
 
