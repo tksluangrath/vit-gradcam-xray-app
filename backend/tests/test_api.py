@@ -112,6 +112,18 @@ def _classify_patches(
 
 class TestHealthEndpoint:
 
+    @pytest.fixture(autouse=True)
+    def _ready(self, app):
+        # ASGITransport skips lifespan, so mark startup done and the model loaded.
+        import main as main_module
+        main_module.startup_complete = True
+        with (
+            patch("services.model_service.is_loaded", return_value=True),
+            patch(_ROUTE_GALLERY_IMAGES, return_value=_gallery_stub()),
+        ):
+            yield
+        main_module.startup_complete = False
+
     async def test_returns_200(self, client: httpx.AsyncClient):
         response = await client.get("/health")
         assert response.status_code == 200

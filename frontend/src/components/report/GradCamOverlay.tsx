@@ -232,7 +232,7 @@ export function GradCamOverlay({ originalSrc, heatmapB64 }: GradCamOverlayProps)
           style={{
             height: '10px',
             borderRadius: '5px',
-            background: 'linear-gradient(to right, #000080, #0000ff, #00ffff, #ffff00, #ffffff)',
+            background: 'linear-gradient(to right, #000004, #420a68, #932667, #dd513a, #fca50a, #fcffa4)',
             marginBottom: '4px',
           }}
         />

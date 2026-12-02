@@ -11,10 +11,9 @@ export function TwoColumnLayout({ left, right }: TwoColumnLayoutProps) {
       <style>{`
         .two-col-layout {
           display: grid;
-          grid-template-columns: 40% 60%;
+          grid-template-columns: 2fr 3fr;
           gap: var(--spacing-lg);
           padding: var(--spacing-lg);
-          min-height: calc(100vh - var(--header-height));
         }
         @media (max-width: 768px) {
           .two-col-layout {

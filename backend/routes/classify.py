@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, UploadFile, File
 
 from config import settings
 from schemas.response import ClassifyResponse, ModelMetadata
-from services import model_service, dataset_service
+from services import model_service
 from services import visualization_service
 from utils.image_ops import validate_and_resize
 

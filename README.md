@@ -1,183 +1,114 @@
----
-noteId: "cc04fcc01b1811f1884e0917dd4ae7f4"
-tags: []
+# Chest X-Ray Pneumonia Classifier
 
----
+A small web app that classifies chest X-rays as NORMAL or PNEUMONIA. It uses a Vision Transformer (ViT) model from Hugging Face and shows a Grad-CAM heatmap of the areas that drove the prediction.
 
-# Medical Image Classification App
+This is a learning project. It is not a medical tool.
 
-A portfolio-grade web app for chest X-ray pneumonia detection using a Vision Transformer (ViT) model, Grad-CAM visualization, and the HuggingFace `chest-xray-pneumonia` dataset.
+## What it does
 
-> **Screenshot coming soon**
+- Shows a gallery of chest X-rays sampled from two Hugging Face datasets.
+- When you click an image, the backend runs the ViT model on it.
+- The report shows the predicted label, the confidence, a Grad-CAM heatmap, and model details.
+- A footer panel shows the dataset splits and class counts.
 
----
+## Stack
 
-## Features
+- Backend: FastAPI, PyTorch, Hugging Face Transformers and Datasets, pytorch-grad-cam, OpenCV
+- Frontend: React 18, Vite, TypeScript
+- Model: `nickmuchi/vit-finetuned-chest-xray-pneumonia`
+- Datasets: `hf-vision/chest-xray-pneumonia` (main) and `trpakov/chest-xray-classification` (extra gallery images)
 
-- **Image Gallery** — 20+ curated chest X-ray images in a responsive grid; click to select
-- **Classification Engine** — FastAPI `/classify` endpoint with ViT inference, responds under 10s
-- **Diagnostic Report** — Prediction label, confidence score, Grad-CAM heatmap overlay, model metadata
-- **Dataset Info Panel** — HuggingFace link, train/test/validation splits, class distribution chart
+## Run with Docker
 
----
+```bash
+docker-compose up --build
+```
 
-## Tech Stack
+Then open http://localhost:5173. The first start downloads the model and datasets, so it can take a few minutes.
 
-**Backend**
-- FastAPI 0.111 + Uvicorn
-- PyTorch 2.3 + HuggingFace Transformers 4.41
-- HuggingFace Datasets 2.19
-- pytorch-grad-cam 1.4.8
-- Pillow + OpenCV (headless)
+See `docs/DOCKER_DEPLOYMENT.md` and `docs/DOCKER_TROUBLESHOOTING.md` for more.
 
-**Frontend**
-- React 18 + Vite 5 + TypeScript 5 (strict mode)
-- Axios for HTTP
-- React useState/useContext (no Redux)
+## Run locally
 
-**Model:** `lxyuan/vit-base-patch16-224-finetuned-chest-xray`
-**Dataset:** `hf-vision/chest-xray-pneumonia`
+You need Python 3.12 and Node.js 18 or newer.
 
----
-
-## Prerequisites
-
-- Python 3.10+
-- Node.js 18+
-- ~4 GB free disk space (model download ~330 MB + gallery cache)
-
----
-
-## Setup & Installation
-
-### Backend
+Backend:
 
 ```bash
 cd backend
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env
+uvicorn main:app --reload --port 8000
 ```
 
-### Frontend
+The `.env` file sets `GALLERY_CACHE_DIR=./cache/gallery`. Without it, the app tries to write to `/app/cache/gallery`, which is the Docker path.
+
+Frontend, in a second terminal:
 
 ```bash
 cd frontend
 npm install
+npm run dev
 ```
 
----
+Open http://localhost:5173. Vite forwards `/api` and `/static` to the backend on port 8000.
 
-## Running the App
+## API
 
-### 1. Start the backend
+| Method | Path | What it returns |
+|--------|------|-----------------|
+| GET | `/health` | `ok`, `degraded` (no gallery), or `loading` (503) |
+| GET | `/images` | Gallery images and their labels |
+| GET | `/dataset-info` | Dataset name, split counts, class counts |
+| POST | `/classify` | Label, confidence, heatmap, model details |
+
+`/classify` takes a `file` field (JPEG or PNG, up to 10 MB). Other formats get a 400.
+
+The API docs are at http://localhost:8000/docs when the backend is running.
+
+## Settings
+
+The backend reads these from environment variables or `backend/.env`:
+
+- `MODEL_ID`: Hugging Face model to load
+- `DATASET_NAME`: main dataset
+- `SUPPLEMENTAL_DATASET`, `SUPPLEMENTAL_DATASET_CONFIG`, `SUPPLEMENTAL_DATASET_SPLIT`: extra gallery dataset. Set `SUPPLEMENTAL_DATASET` to an empty string to turn it off.
+- `GALLERY_PER_CLASS`: images per class from each dataset (default 12)
+- `GALLERY_CACHE_DIR`: where gallery JPEGs are saved
+- `ALLOWED_ORIGINS`: CORS origins
+
+## Tests
 
 ```bash
 cd backend
 source .venv/bin/activate
-uvicorn main:app --reload --port 8000
+python -m pytest
 ```
 
-**First startup** downloads the ViT model (~330 MB) and caches 24 gallery images — allow 2–5 minutes.
-Interactive API docs available at `http://localhost:8000/docs`.
+The tests mock the model and datasets, so they run offline.
 
-### 2. Start the frontend (new terminal)
-
-```bash
-cd frontend
-npm run dev
-```
-
-Open **`http://localhost:5173`** in your browser.
-
----
-
-## API Reference
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/health` | Health check → `{"status": "ok"}` |
-| `GET` | `/images` | Gallery image list → `{images[], total}` |
-| `GET` | `/dataset-info` | Dataset metadata + class distribution |
-| `POST` | `/classify` | Classify an X-ray image |
-
-### POST /classify
-
-**Request:** `multipart/form-data`
-```
-file: <JPEG or PNG image bytes>
-```
-
-**Response 200:**
-```json
-{
-  "label": "PNEUMONIA",
-  "confidence": 0.942,
-  "heatmap_b64": "data:image/png;base64,...",
-  "model_metadata": {
-    "model_id": "lxyuan/vit-base-patch16-224-finetuned-chest-xray",
-    "dataset": "hf-vision/chest-xray-pneumonia",
-    "version": "1.0.0",
-    "framework": "pytorch"
-  }
-}
-```
-
-**Response 400:** Unsupported image format (only JPEG/PNG accepted)
-**Response 500:** Model inference failure
-
----
-
-## Project Structure
+## Project layout
 
 ```
-Medical-Image-Classification-App-PRD/
-├── backend/
-│   ├── main.py                  # FastAPI app, CORS, lifespan startup
-│   ├── config.py                # Pydantic settings
-│   ├── requirements.txt
-│   ├── routes/
-│   │   ├── classify.py          # POST /classify
-│   │   ├── images.py            # GET /images
-│   │   └── dataset_info.py      # GET /dataset-info
-│   ├── services/
-│   │   ├── model_service.py     # ViT singleton + predict()
-│   │   ├── gradcam_service.py   # Grad-CAM with ViT reshape transform
-│   │   └── dataset_service.py   # Dataset download + gallery cache
-│   ├── schemas/
-│   │   └── response.py          # Pydantic response models
-│   └── utils/
-│       ├── image_utils.py       # JPEG/PNG validation + resize
-│       └── heatmap_utils.py     # OpenCV colormap blend → base64
-│
-└── frontend/
-    ├── index.html
-    ├── vite.config.ts           # Vite proxy: /api → :8000, /static → :8000
-    ├── tsconfig.json            # strict: true
-    └── src/
-        ├── App.tsx
-        ├── context/AppContext.tsx
-        ├── hooks/               # useGallery, useClassify, useDatasetInfo
-        ├── api/client.ts        # Axios instance
-        ├── types/api.ts         # TypeScript interfaces
-        └── components/
-            ├── layout/          # Header, TwoColumnLayout
-            ├── gallery/         # ImageGallery, GalleryGrid, GalleryItem, GalleryLoader
-            ├── report/          # DiagnosticReport, PredictionLabel, ConfidenceBar,
-            │                    # GradCamOverlay, ModelMetadata, ClinicalDisclaimer
-            ├── dataset/         # DatasetInfoPanel
-            └── shared/          # LoadingSpinner, ErrorBanner
+backend/
+  main.py              app setup and startup
+  config.py            settings
+  routes/              /classify, /images, /dataset-info
+  services/            model, dataset gallery, Grad-CAM
+  utils/image_ops.py   image checks and resizing
+  tests/
+frontend/src/
+  api/                 API client
+  components/          gallery, report, dataset panel, layout
+  context/, hooks/     app state and data fetching
+docs/                  Docker guides and planning notes
 ```
 
----
+## Disclaimer
 
-## Clinical Disclaimer
-
-> **This tool is for educational purposes only and is not a substitute for professional medical diagnosis.**
-
-This application demonstrates machine learning in medical imaging. It must not be used for clinical decision-making. Always consult qualified healthcare professionals.
-
----
+This tool is for educational purposes only and is not a substitute for professional medical diagnosis.
 
 ## License
 
