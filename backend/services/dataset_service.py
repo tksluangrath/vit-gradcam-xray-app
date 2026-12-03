@@ -3,13 +3,13 @@ from __future__ import annotations
 import logging
 import os
 import random
-import time
 from typing import Any
 
 from datasets import load_dataset  # type: ignore[import-untyped]
 from PIL import Image
 
 from config import settings
+from utils.retry import with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -37,24 +37,6 @@ def _image_hash(pil_image: Image.Image) -> int:
     # Size + pixel sum of a 16x16 thumbnail; catches exact/near-exact duplicates only
     img = pil_image.convert("RGB").resize((16, 16), Image.BILINEAR)
     return hash((pil_image.size, sum(img.tobytes())))
-
-
-def _load_dataset_with_retry(dataset_name: str, **kwargs: Any) -> Any:
-    delay = settings.DOWNLOAD_RETRY_DELAY
-    for attempt in range(1, settings.DOWNLOAD_RETRIES + 1):
-        try:
-            return load_dataset(dataset_name, **kwargs)
-        except Exception as exc:
-            if attempt == settings.DOWNLOAD_RETRIES:
-                logger.error("All %d dataset load attempts failed.", attempt)
-                raise
-            logger.warning(
-                "Dataset load attempt %d failed: %s. Retrying in %.0fs",
-                attempt, exc, delay,
-            )
-            time.sleep(delay)
-            delay *= 2
-    raise RuntimeError("DOWNLOAD_RETRIES must be at least 1")
 
 
 def _sample_into_gallery(
@@ -104,7 +86,7 @@ def load_and_cache_gallery(cache_dir: str, per_class: int) -> list[dict[str, Any
     seen_hashes: set[int] = set()
 
     logger.info("Loading primary dataset: %s (test split)...", settings.DATASET_NAME)
-    primary_ds = _load_dataset_with_retry(settings.DATASET_NAME, split="test")
+    primary_ds = with_retry(load_dataset, settings.DATASET_NAME, split="test")
     _sample_into_gallery(primary_ds, gallery, per_class, cache_dir, rng, seen_hashes)
 
     if settings.SUPPLEMENTAL_DATASET:
@@ -112,7 +94,7 @@ def load_and_cache_gallery(cache_dir: str, per_class: int) -> list[dict[str, Any
         if settings.SUPPLEMENTAL_DATASET_CONFIG:
             kwargs["name"] = settings.SUPPLEMENTAL_DATASET_CONFIG
         try:
-            supp_ds = _load_dataset_with_retry(settings.SUPPLEMENTAL_DATASET, **kwargs)
+            supp_ds = with_retry(load_dataset, settings.SUPPLEMENTAL_DATASET, **kwargs)
             _sample_into_gallery(supp_ds, gallery, per_class, cache_dir, rng, seen_hashes)
         except Exception as exc:
             logger.warning("Supplemental dataset unavailable, using primary only: %s", exc)
@@ -125,7 +107,7 @@ def load_and_cache_gallery(cache_dir: str, per_class: int) -> list[dict[str, Any
     class_dist = {"NORMAL": 0, "PNEUMONIA": 0}
     for split_name in ("train", "test", "validation"):
         try:
-            split_ds = _load_dataset_with_retry(settings.DATASET_NAME, split=split_name)
+            split_ds = with_retry(load_dataset, settings.DATASET_NAME, split=split_name)
             stats[f"{split_name}_count"] = len(split_ds)
             if split_name == "train":
                 for item in split_ds:

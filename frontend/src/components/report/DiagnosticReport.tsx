@@ -18,40 +18,16 @@ const panelStyle = {
 const titleStyle = { fontSize: '16px', fontWeight: 600, marginBottom: 'var(--spacing-md)' }
 
 export function DiagnosticReport() {
-  const {
-    selectedImage,
-    classifyResult,
-    isClassifying,
-    classifyError,
-  } = useAppContext()
+  const { selectedImage, classifyResult, isClassifying, classifyError } = useAppContext()
 
-  // --- Loading state ---
+  let body
   if (isClassifying) {
-    return (
-      <section aria-label="Diagnostic Report" style={panelStyle}>
-        <h2 style={titleStyle}>Diagnostic Report</h2>
-        <LoadingSpinner text="Analyzing image…" />
-        <ClinicalDisclaimer />
-      </section>
-    )
-  }
-
-  // --- Error state ---
-  if (classifyError) {
-    return (
-      <section aria-label="Diagnostic Report" style={panelStyle}>
-        <h2 style={titleStyle}>Diagnostic Report</h2>
-        <ErrorBanner message={classifyError} />
-        <ClinicalDisclaimer />
-      </section>
-    )
-  }
-
-  // --- Gallery result ---
-  if (classifyResult && selectedImage) {
-    return (
-      <section aria-label="Diagnostic Report" style={panelStyle}>
-        <h2 style={titleStyle}>Diagnostic Report</h2>
+    body = <LoadingSpinner text="Analyzing image…" />
+  } else if (classifyError) {
+    body = <ErrorBanner message={classifyError} />
+  } else if (classifyResult && selectedImage) {
+    body = (
+      <>
         <PredictionLabel label={classifyResult.label} />
         <ConfidenceBar confidence={classifyResult.confidence} />
         {classifyResult.heatmap_b64 && (
@@ -61,15 +37,10 @@ export function DiagnosticReport() {
           />
         )}
         <ModelMetadata metadata={classifyResult.model_metadata} />
-        <ClinicalDisclaimer />
-      </section>
+      </>
     )
-  }
-
-  // --- Empty / no selection ---
-  return (
-    <section aria-label="Diagnostic Report" style={panelStyle}>
-      <h2 style={titleStyle}>Diagnostic Report</h2>
+  } else {
+    body = (
       <div
         style={{
           display: 'flex',
@@ -85,6 +56,13 @@ export function DiagnosticReport() {
           Select an image from the gallery to begin classification
         </p>
       </div>
+    )
+  }
+
+  return (
+    <section aria-label="Diagnostic Report" style={panelStyle}>
+      <h2 style={titleStyle}>Diagnostic Report</h2>
+      {body}
       <ClinicalDisclaimer />
     </section>
   )

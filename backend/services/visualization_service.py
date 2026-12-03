@@ -84,8 +84,8 @@ def overlay_heatmap(original_pil: Image.Image, cam_mask: np.ndarray) -> str:
         A data URI string: "data:image/png;base64,..."
     """
     # Ensure cam_mask matches original image dimensions
-    original_np_check = np.array(original_pil.convert("RGB"))
-    orig_h, orig_w = original_np_check.shape[:2]
+    original_np = np.array(original_pil.convert("RGB"), dtype=np.float32)
+    orig_h, orig_w = original_np.shape[:2]
     if cam_mask.shape != (orig_h, orig_w):
         cam_mask = cv2.resize(cam_mask, (orig_w, orig_h), interpolation=cv2.INTER_LINEAR)
 
@@ -94,8 +94,6 @@ def overlay_heatmap(original_pil: Image.Image, cam_mask: np.ndarray) -> str:
     colormap = cv2.applyColorMap(mask_uint8, cv2.COLORMAP_INFERNO)
     colormap_rgb = cv2.cvtColor(colormap, cv2.COLOR_BGR2RGB)
 
-    # Convert original PIL to numpy
-    original_np = np.array(original_pil.convert("RGB"), dtype=np.float32)
     colormap_np = colormap_rgb.astype(np.float32)
 
     # Alpha blend: 50% original + 50% heatmap for stronger visual signal

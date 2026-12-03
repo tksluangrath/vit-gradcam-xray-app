@@ -1,4 +1,5 @@
-import { useGallery } from '../../hooks/useGallery'
+import { useFetch } from '../../hooks/useFetch'
+import { fetchGallery } from '../../api/client'
 import { useClassify } from '../../hooks/useClassify'
 import { useAppContext } from '../../context/AppContext'
 import { GalleryImage } from '../../types/api'
@@ -7,7 +8,8 @@ import { GalleryLoader } from './GalleryLoader'
 import { ErrorBanner } from '../shared/ErrorBanner'
 
 export function ImageGallery() {
-  const { images, loading, error } = useGallery()
+  const { data, loading, error } = useFetch(fetchGallery, 'Failed to load gallery')
+  const images = data?.images ?? []
   const { classify } = useClassify()
   const { selectedImage, setSelectedImage } = useAppContext()
 
