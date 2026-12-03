@@ -26,6 +26,17 @@ def reshape_transform(tensor: torch.Tensor, height: int = 14, width: int = 14) -
     return result
 
 
+class _LogitsOnly(torch.nn.Module):
+    """grad-cam needs a model that returns a tensor, not a transformers output object."""
+
+    def __init__(self, model: torch.nn.Module):
+        super().__init__()
+        self.model = model
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.model(pixel_values=x).logits
+
+
 def generate_heatmap(
     pil_image: Image.Image,
     model: ViTForImageClassification,
@@ -38,13 +49,13 @@ def generate_heatmap(
         A 2D numpy float array (0-1) of shape (224, 224).
     """
     try:
-        target_layer = model.vit.encoder.layer[-1].layernorm_before
+        target_layer = model.vit.layers[-1].layernorm_before
 
         inputs = processor(images=pil_image, return_tensors="pt")
         input_tensor = inputs["pixel_values"]
 
         with GradCAMPlusPlus(
-            model=model,
+            model=_LogitsOnly(model),
             target_layers=[target_layer],
             reshape_transform=reshape_transform,
         ) as cam:

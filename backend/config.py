@@ -7,13 +7,13 @@ class Settings(BaseSettings):
     DATASET_NAME: str = "hf-vision/chest-xray-pneumonia"
     # Supplemental dataset merged into the gallery for broader visual variety
     SUPPLEMENTAL_DATASET: str = "trpakov/chest-xray-classification"
-    SUPPLEMENTAL_DATASET_CONFIG: str = "full"   # name= kwarg required by this dataset
-    SUPPLEMENTAL_DATASET_SPLIT: str = "valid"   # 1,165 images — fast to load
+    SUPPLEMENTAL_DATASET_CONFIG: str = "full"   # subfolder of the parquet export
+    SUPPLEMENTAL_DATASET_SPLIT: str = "validation"   # 1,165 images, fast to load
     GALLERY_PER_CLASS: int = 12  # per class PER SOURCE; total = 4 × this value
     GALLERY_CACHE_DIR: str = "/app/cache/gallery"
     API_PORT: int = 8000
     ALLOWED_ORIGINS: list[str] = Field(
-        default=["http://localhost:5173", "http://127.0.0.1:5173", "*"]
+        default=["http://localhost:5173", "http://127.0.0.1:5173"]
     )
     HF_DATASET_URL: str = (
         "https://huggingface.co/datasets/hf-vision/chest-xray-pneumonia"

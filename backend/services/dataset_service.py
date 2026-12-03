@@ -90,9 +90,14 @@ def load_and_cache_gallery(cache_dir: str, per_class: int) -> list[dict[str, Any
     _sample_into_gallery(primary_ds, gallery, per_class, cache_dir, rng, seen_hashes)
 
     if settings.SUPPLEMENTAL_DATASET:
-        kwargs: dict[str, Any] = {"split": settings.SUPPLEMENTAL_DATASET_SPLIT}
+        # Read the Hub's parquet export: the repo itself ships a loading script,
+        # which datasets no longer runs (scripts could execute remote code).
+        kwargs: dict[str, Any] = {
+            "split": settings.SUPPLEMENTAL_DATASET_SPLIT,
+            "revision": "refs/convert/parquet",
+        }
         if settings.SUPPLEMENTAL_DATASET_CONFIG:
-            kwargs["name"] = settings.SUPPLEMENTAL_DATASET_CONFIG
+            kwargs["data_dir"] = settings.SUPPLEMENTAL_DATASET_CONFIG
         try:
             supp_ds = with_retry(load_dataset, settings.SUPPLEMENTAL_DATASET, **kwargs)
             _sample_into_gallery(supp_ds, gallery, per_class, cache_dir, rng, seen_hashes)

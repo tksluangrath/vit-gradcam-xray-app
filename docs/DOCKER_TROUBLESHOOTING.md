@@ -198,7 +198,7 @@ print('Model OK, labels:', m.config.id2label)
 - Happens when accessing via Docker host IP (e.g., `192.168.x.x:5173`) instead of `localhost`
 
 ### Resolution
-`ALLOWED_ORIGINS` in `docker-compose.yml` now includes `http://frontend:5173` (Docker-internal) and `"*"` via the config default. If you need a specific external origin:
+`ALLOWED_ORIGINS` in `docker-compose.yml` now includes `http://frontend:5173` (Docker-internal). If you need a specific external origin:
 
 ```yaml
 environment:
