@@ -134,7 +134,7 @@ docker-compose logs -f backend
   ```
 
 ### Root Cause
-The HuggingFace model repository has been made **private or gated** after the Docker image was built. Anonymous downloads return 401. This happened with `lxyuan/vit-base-patch16-224-finetuned-chest-xray` on 2026-03-19.
+The HuggingFace model repository has been made **private or gated** after the Docker image was built. Anonymous downloads return 401. This happened with `lxyuan/vit-base-patch16-224-finetuned-chest-xray` (the previous model) on 2026-03-19.
 
 **This is not a credentials problem** — no amount of token configuration will help if the model owner has restricted access entirely.
 
@@ -198,7 +198,7 @@ print('Model OK, labels:', m.config.id2label)
 - Happens when accessing via Docker host IP (e.g., `192.168.x.x:5173`) instead of `localhost`
 
 ### Resolution
-`ALLOWED_ORIGINS` in `docker-compose.yml` now includes `http://frontend:5173` (Docker-internal) and `"*"` via the config default. If you need a specific external origin:
+`ALLOWED_ORIGINS` in `docker-compose.yml` now includes `http://frontend:5173` (Docker-internal). If you need a specific external origin:
 
 ```yaml
 environment:

@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import io
-from PIL import Image
+
 from fastapi import HTTPException
+from PIL import Image
 
 # Limit decompression to ~10 MP to prevent decompression bomb attacks
 Image.MAX_IMAGE_PIXELS = 10_000_000

@@ -21,7 +21,7 @@ All variables are set in the `environment` block of `docker-compose.yml`. None a
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `MODEL_ID` | `lxyuan/vit-base-patch16-224-finetuned-chest-xray` | HuggingFace ViT model |
+| `MODEL_ID` | `nickmuchi/vit-finetuned-chest-xray-pneumonia` | HuggingFace ViT model |
 | `DATASET_NAME` | `hf-vision/chest-xray-pneumonia` | HuggingFace dataset for gallery |
 | `GALLERY_CACHE_DIR` | `/app/cache/gallery` | Where processed gallery JPEGs are stored |
 | `HF_HOME` | `/app/.cache/huggingface` | HuggingFace cache directory (user-independent path) |
@@ -76,8 +76,8 @@ volumes:
 |---|---|
 | 0–30s | Docker builds images, pip installs dependencies |
 | 30–90s | `hf-vision/chest-xray-pneumonia` dataset downloads (~200 MB) |
-| 90–150s | 24 gallery images extracted and cached to disk |
-| 150–240s | `lxyuan/vit-base-patch16-224-finetuned-chest-xray` model downloads (~330 MB) |
+| 90–150s | Up to 48 gallery images (12 per class from each dataset) extracted and cached to disk |
+| 150–240s | `nickmuchi/vit-finetuned-chest-xray-pneumonia` model downloads (~330 MB) |
 | 240s+ | Model loads into memory, health check passes, frontend starts |
 
 **Total first run: ~3–5 minutes** depending on network speed.

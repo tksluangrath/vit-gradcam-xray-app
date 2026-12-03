@@ -19,16 +19,12 @@ export function GalleryItem({ image, isSelected, onClick }: GalleryItemProps) {
           overflow: hidden;
           cursor: pointer;
           border: 2px solid transparent;
-          transition: transform 0.15s ease, border-color 0.15s ease;
           background: none;
           width: 100%;
           aspect-ratio: 1;
         }
-        .gallery-item:hover {
-          transform: scale(1.02);
-        }
         .gallery-item.selected {
-          outline: 3px solid #0066cc;
+          outline: 3px solid var(--color-accent);
           outline-offset: 2px;
         }
         .gallery-item img {

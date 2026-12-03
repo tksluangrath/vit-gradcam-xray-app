@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import logging
-import time
 from typing import Optional
 
 import torch
 from PIL import Image
 from transformers import ViTForImageClassification, ViTImageProcessor
 
-from config import settings
+from utils.retry import with_retry
 
 logger = logging.getLogger(__name__)
 
@@ -19,32 +18,10 @@ _processor: Optional[ViTImageProcessor] = None
 def load_model(model_id: str) -> None:
     """Load the ViT model and image processor from HuggingFace Hub, with retries."""
     global _model, _processor
-
-    retries = settings.DOWNLOAD_RETRIES
-    delay = settings.DOWNLOAD_RETRY_DELAY
-    last_exc: Exception = RuntimeError("Unknown error")
-
-    for attempt in range(1, retries + 1):
-        try:
-            logger.info("Loading ViT model: %s (attempt %d/%d)", model_id, attempt, retries)
-            _processor = ViTImageProcessor.from_pretrained(model_id)
-            _model = ViTForImageClassification.from_pretrained(model_id)
-            _model.eval()
-            logger.info("Model loaded successfully.")
-            return
-        except Exception as exc:
-            last_exc = exc
-            if attempt < retries:
-                logger.warning(
-                    "Model load attempt %d/%d failed: %s — retrying in %.0fs",
-                    attempt, retries, exc, delay,
-                )
-                time.sleep(delay)
-                delay *= 2
-            else:
-                logger.error("All %d model load attempts failed.", retries)
-
-    raise last_exc
+    _processor = with_retry(ViTImageProcessor.from_pretrained, model_id)
+    _model = with_retry(ViTForImageClassification.from_pretrained, model_id)
+    _model.eval()
+    logger.info("Model loaded: %s", model_id)
 
 
 def is_loaded() -> bool:

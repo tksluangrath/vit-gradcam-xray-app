@@ -30,8 +30,8 @@ _LIFESPAN_MODEL_LOAD   = "services.model_service.load_model"
 _ROUTE_PREDICT         = "services.model_service.predict"
 _ROUTE_GET_MODEL       = "services.model_service.get_model"
 _ROUTE_GET_PROCESSOR   = "services.model_service.get_processor"
-_ROUTE_GRADCAM         = "services.gradcam_service.generate_heatmap"
-_ROUTE_OVERLAY         = "utils.heatmap_utils.overlay_heatmap"
+_ROUTE_GRADCAM         = "services.visualization_service.generate_heatmap"
+_ROUTE_OVERLAY         = "services.visualization_service.overlay_heatmap"
 _ROUTE_GALLERY_IMAGES  = "services.dataset_service.get_gallery_images"
 _ROUTE_DATASET_STATS   = "services.dataset_service.get_dataset_stats"
 _STATIC_FILES          = "fastapi.staticfiles.StaticFiles"
@@ -111,6 +111,18 @@ def _classify_patches(
 
 
 class TestHealthEndpoint:
+
+    @pytest.fixture(autouse=True)
+    def _ready(self, app):
+        # ASGITransport skips lifespan, so mark startup done and the model loaded.
+        import main as main_module
+        main_module.startup_complete = True
+        with (
+            patch("services.model_service.is_loaded", return_value=True),
+            patch(_ROUTE_GALLERY_IMAGES, return_value=_gallery_stub()),
+        ):
+            yield
+        main_module.startup_complete = False
 
     async def test_returns_200(self, client: httpx.AsyncClient):
         response = await client.get("/health")

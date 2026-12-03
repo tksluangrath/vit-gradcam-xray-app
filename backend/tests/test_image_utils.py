@@ -1,5 +1,5 @@
 """
-Unit tests for utils/image_utils.py — validate_and_resize().
+Unit tests for utils/image_ops.py — validate_and_resize().
 """
 
 import io
@@ -12,7 +12,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from utils.image_utils import validate_and_resize  # noqa: E402
+from utils.image_ops import validate_and_resize  # noqa: E402
 
 
 def _make_jpeg_bytes(width: int = 100, height: int = 100) -> bytes:

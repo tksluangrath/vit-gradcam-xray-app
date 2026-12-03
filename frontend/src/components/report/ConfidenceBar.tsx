@@ -32,9 +32,9 @@ export function ConfidenceBar({ confidence }: ConfidenceBarProps) {
 
       <div
         style={{
-          height: '14px',
+          height: '8px',
           backgroundColor: '#e9ecef',
-          borderRadius: '7px',
+          borderRadius: '4px',
           overflow: 'hidden',
           border: '1px solid var(--color-border)',
         }}
@@ -44,29 +44,9 @@ export function ConfidenceBar({ confidence }: ConfidenceBarProps) {
             height: '100%',
             width: `${pct}%`,
             backgroundColor: color,
-            borderRadius: '7px',
-            transition: 'width 0.6s ease',
+            borderRadius: '4px',
           }}
         />
-      </div>
-
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-around',
-          marginTop: '4px',
-          paddingLeft: '25%',
-          paddingRight: '0',
-        }}
-      >
-        {(['25%', '50%', '75%'] as const).map((tick) => (
-          <span
-            key={tick}
-            style={{ fontSize: '10px', color: 'var(--color-text-muted)' }}
-          >
-            {tick}
-          </span>
-        ))}
       </div>
     </div>
   )

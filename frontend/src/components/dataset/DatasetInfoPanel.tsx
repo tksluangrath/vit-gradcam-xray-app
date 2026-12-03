@@ -1,17 +1,21 @@
-import { useDatasetInfo } from '../../hooks/useDatasetInfo'
+import { useFetch } from '../../hooks/useFetch'
+import { fetchDatasetInfo } from '../../api/client'
 import { LoadingSpinner } from '../shared/LoadingSpinner'
 import { ErrorBanner } from '../shared/ErrorBanner'
 
 export function DatasetInfoPanel() {
-  const { datasetInfo, loading, error } = useDatasetInfo()
+  const { data: datasetInfo, loading, error } = useFetch(fetchDatasetInfo, 'Failed to load dataset info')
 
   if (loading) return <LoadingSpinner text="Loading dataset info…" />
   if (error) return <ErrorBanner message={error} />
   if (!datasetInfo) return null
 
-  const total = datasetInfo.class_distribution.NORMAL + datasetInfo.class_distribution.PNEUMONIA
-  const normalPct = total > 0 ? (datasetInfo.class_distribution.NORMAL / total) * 100 : 0
-  const pneumoniaPct = total > 0 ? (datasetInfo.class_distribution.PNEUMONIA / total) * 100 : 0
+  const dist = datasetInfo.class_distribution
+  const total = dist.NORMAL + dist.PNEUMONIA
+  const bars = [
+    { label: 'NORMAL', count: dist.NORMAL, color: 'var(--color-success)' },
+    { label: 'PNEUMONIA', count: dist.PNEUMONIA, color: 'var(--color-danger)' },
+  ]
 
   return (
     <section
@@ -66,60 +70,34 @@ export function DatasetInfoPanel() {
             Class Distribution (Training Set)
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {/* Normal bar */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', width: '80px', color: 'var(--color-text-muted)' }}>
-                NORMAL
-              </span>
-              <div
-                style={{
-                  flex: 1,
-                  height: '14px',
-                  backgroundColor: 'var(--color-panel)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '3px',
-                  overflow: 'hidden',
-                }}
-              >
+            {bars.map(({ label, count, color }) => (
+              <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '12px', width: '80px', color: 'var(--color-text-muted)' }}>
+                  {label}
+                </span>
                 <div
                   style={{
-                    width: `${normalPct}%`,
-                    height: '100%',
-                    backgroundColor: 'var(--color-success)',
+                    flex: 1,
+                    height: '14px',
+                    backgroundColor: 'var(--color-panel)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: '3px',
+                    overflow: 'hidden',
                   }}
-                />
+                >
+                  <div
+                    style={{
+                      width: `${total > 0 ? (count / total) * 100 : 0}%`,
+                      height: '100%',
+                      backgroundColor: color,
+                    }}
+                  />
+                </div>
+                <span style={{ fontSize: '12px', width: '50px', textAlign: 'right' }}>
+                  {count.toLocaleString()}
+                </span>
               </div>
-              <span style={{ fontSize: '12px', width: '50px', textAlign: 'right' }}>
-                {datasetInfo.class_distribution.NORMAL.toLocaleString()}
-              </span>
-            </div>
-            {/* Pneumonia bar */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', width: '80px', color: 'var(--color-text-muted)' }}>
-                PNEUMONIA
-              </span>
-              <div
-                style={{
-                  flex: 1,
-                  height: '14px',
-                  backgroundColor: 'var(--color-panel)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '3px',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
-                  style={{
-                    width: `${pneumoniaPct}%`,
-                    height: '100%',
-                    backgroundColor: 'var(--color-danger)',
-                  }}
-                />
-              </div>
-              <span style={{ fontSize: '12px', width: '50px', textAlign: 'right' }}>
-                {datasetInfo.class_distribution.PNEUMONIA.toLocaleString()}
-              </span>
-            </div>
+            ))}
           </div>
         </div>
       </div>

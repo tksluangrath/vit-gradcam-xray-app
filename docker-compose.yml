@@ -2,13 +2,16 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - hf_cache:/app/.cache/huggingface
       - gallery_cache:/app/cache/gallery
     environment:
       - MODEL_ID=nickmuchi/vit-finetuned-chest-xray-pneumonia
       - DATASET_NAME=hf-vision/chest-xray-pneumonia
+      - SUPPLEMENTAL_DATASET=trpakov/chest-xray-classification
+      - SUPPLEMENTAL_DATASET_CONFIG=full
+      - SUPPLEMENTAL_DATASET_SPLIT=validation
       - GALLERY_CACHE_DIR=/app/cache/gallery
       - API_PORT=8000
       - HF_HOME=/app/.cache/huggingface
@@ -27,7 +30,7 @@ services:
   frontend:
     build: ./frontend
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     depends_on:
       backend:
         condition: service_healthy
